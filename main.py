@@ -5,6 +5,7 @@ Draws a newspaper front page purely with Pillow drawing primitives.
 No external images. Run: python3 main.py  ->  entry.png
 """
 import math
+import os
 from PIL import Image, ImageDraw, ImageFont
 
 W, H = 1800, 2546
@@ -26,7 +27,14 @@ F_LIB_B = "/usr/share/fonts/truetype/liberation/LiberationSerif-Bold.ttf"
 
 
 def font(path, size):
-    return ImageFont.truetype(path, size)
+    # Try the preferred file, then a widely available fallback, then PIL's
+    # built-in default font — a missing font file must never crash the run.
+    for candidate in (path, F_SANS):
+        try:
+            return ImageFont.truetype(candidate, size)
+        except OSError:
+            continue
+    return ImageFont.load_default()
 
 
 def wrap(draw, text, fnt, max_w):
@@ -271,7 +279,15 @@ def main():
     f_page = font(F_SANS_B, 26)
     d.text((R - 60, y + 14), "P.1", font=f_page, fill=INK)
 
-    img.save("entry.png")
+    # Grader runs with the repo read-only: write to MAKEFUN_OUTPUT_DIR
+    # when it is set, otherwise to the repo directory as before.
+    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR")
+    if out_dir:
+        os.makedirs(out_dir, exist_ok=True)
+        out_path = os.path.join(out_dir, "entry.png")
+    else:
+        out_path = "entry.png"
+    img.save(out_path)
     print("saved entry.png", img.size)
 
 

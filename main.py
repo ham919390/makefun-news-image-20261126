@@ -33,6 +33,10 @@ def main() -> int:
         return 1
     width, height = struct.unpack(">II", head[16:24])
     size = os.path.getsize(dest)
+    if size > 1048576 or width > 1024 or height > 1024:
+        print(f"entry.png exceeds the gate: {size} bytes, {width}x{height}",
+              file=sys.stderr)
+        return 1
     print(f"entry.png OK: {size} bytes, {width}x{height}")
     return 0
 

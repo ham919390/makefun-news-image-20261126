@@ -287,6 +287,9 @@ def main():
         out_path = os.path.join(out_dir, "entry.png")
     else:
         out_path = "entry.png"
+    # Judge gate: image must fit 1x1..1024x1024. Downscale the finished
+    # page (1800x2546) to 724x1024, keeping the aspect ratio.
+    img = img.resize((724, 1024), Image.LANCZOS)
     img.save(out_path)
     print("saved entry.png", img.size)
 
